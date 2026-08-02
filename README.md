@@ -11,7 +11,9 @@
 </p>
 
 <p>
-An end-to-end Machine Learning project that predicts the probability of loan default using historical Lending Club data and provides an explainable lending recommendation through an interactive Streamlit application.
+An end-to-end Machine Learning project that predicts the probability of loan default using historical U.S. Lending Club loan dataset (2007–2015) and provides explainable lending recommendations through an interactive Streamlit application.
+
+> **Learning Milestone:** This project marks my **first end-to-end Machine Learning project** and the **first machine learning model I independently trained and deployed**. It captures my complete journey of learning practical machine learning—from preprocessing a real-world financial dataset to building, evaluating, optimizing, and deploying a credit risk prediction system.
 </p>
 
 ---
@@ -43,27 +45,11 @@ Unlike a simple classification project, this repository covers the complete mach
 
 # 🚀 Demo
 
-> *(Add your deployed Streamlit link here after deployment.)*
-
 **Live Demo**
 
 ```
-https://your-streamlit-app-url.streamlit.app
+https://credit-risk-scoring-system1.streamlit.app
 ```
-
----
-
-# 📷 Application Preview
-
-> Replace these placeholders with actual screenshots after deployment.
-
-| Home Screen |
-|-------------|
-| ![](docs/images/home.png) |
-
-| Prediction Dashboard |
-|----------------------|
-| ![](docs/images/prediction.png) |
 
 ---
 
@@ -289,55 +275,24 @@ credit-risk-scoring-system/
 ├── models/
 │   ├── xgb_credit_risk_streamlit.pkl
 │   └── selected_features.pkl
+|   |__ threshold.pkl
 │
 ├── notebooks/
-│   ├── Data_Cleaning.ipynb
-│   ├── EDA.ipynb
-│   ├── Trained_Model.ipynb
-│   └── Feature_Selection.ipynb
+│   ├── 01_data_cleaning.ipynb
+│   ├── 02_EDA.ipynb
+│   ├── 03_Encoding.ipynb
+|   ├── 04_Baseline_model.ipynb
+|   ├── 05_feature_eng.ipynb
+|   ├── 06_Trained_Model.ipynb
+│   └── Streamlit_proj_model.ipynb
 │
 ├── src/
 │   ├── predictor.py
 │   ├── preprocessing.py
 │   └── risk_logic.py
 │
-└── assets/
-    └── screenshots/
+
 ```
-
----
-
-# ⚡ Getting Started
-
-## Clone the Repository
-
-```bash
-git clone https://github.com/Bhumika2906/credit-risk-scoring-system.git
-```
-
-Move into the project directory.
-
-```bash
-cd credit-risk-scoring-system
-```
-
----
-
-## Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
----
-
-## Run the Application
-
-```bash
-streamlit run app.py
-```
-
-The application will automatically open in your browser.
 
 ---
 
@@ -458,15 +413,6 @@ Potential enhancements include:
 - PDF credit assessment reports
 
 ---
-
-# 🤝 Contributing
-
-Contributions, suggestions, and feedback are welcome.
-
-If you identify any issues or have ideas for improving the project, feel free to open an issue or submit a pull request.
-
----
-
 # 📚 References
 
 ### Dataset
