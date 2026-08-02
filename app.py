@@ -79,9 +79,10 @@ st.markdown(
         color: white;
         font-weight: 700;
         font-size: 15px;
-        padding: 12px 0;
+        padding: 12px 18px;
         border-radius: 12px;
-        width: 130px;
+        width: auto;
+        min-width: 130px;
         box-shadow: 0 6px 22px rgba(192,38,211,0.35);
         transition: transform 0.15s ease;
         margin-top: 8px;
@@ -264,6 +265,99 @@ st.markdown(
         font-size:20px; margin-right:14px;
     }
     .legend-dot {display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px;}
+
+    .about-card-inner {
+        display:flex;
+        align-items:center;
+        gap:16px;
+    }
+    .about-card-main {flex:1 1 auto;}
+    .about-card-side {
+        border-left: 1px solid rgba(255,255,255,0.1);
+        padding-left:16px;
+        display:flex;
+        flex-direction:column;
+        gap:6px;
+        min-width:240px;
+    }
+
+    @media (max-width: 768px) {
+        .block-container {
+            padding-left: 0.7rem;
+            padding-right: 0.7rem;
+            padding-top: 0.7rem;
+        }
+
+        .app-logo-wrap {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .app-title {
+            font-size: 20px;
+        }
+
+        .app-subtitle {
+            font-size: 12px;
+        }
+
+        .glass-card,
+        .metric-card,
+        .decision-box,
+        .business-rule-box {
+            padding: 16px;
+        }
+
+        .decision-box {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .decision-box > div:last-child {
+            text-align: left !important;
+            width: 100%;
+        }
+
+        .business-rule-box {
+            flex-direction: column;
+            align-items: flex-start;
+            margin-top: 0;
+        }
+
+        .business-rule-icon {
+            margin-bottom: 4px;
+        }
+
+        div.stButton > button[kind="primary"],
+        div.stButton > button[kind="secondary"] {
+            width: 100% !important;
+            min-width: unset !important;
+            float: none !important;
+            margin-bottom: 8px;
+        }
+
+        .about-card-inner {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .about-card-side {
+            border-left: none;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-left: 0;
+            padding-top: 12px;
+            min-width: unset;
+            width: 100%;
+        }
+
+        .factor-top {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+        }
+    }
     </style>
     """,
     unsafe_allow_html=True,
@@ -711,16 +805,16 @@ Reason: {business_rule_reason}
     # 3. Bottom About This Score Card
     st.markdown(
         """
-        <div class="glass-card" style="margin-bottom:0px; margin-top:30px">
-            <div style="display:flex; align-items:center; gap:16px;">
+        <div class="glass-card about-card" style="margin-bottom:0px; margin-top:30px">
+            <div class="about-card-inner">
                 <div class="about-icon">🛡️</div>
-                <div style="flex-grow:1;">
+                <div class="about-card-main">
                     <div class="section-title" style="font-size:15px;">About This Score</div>
                     <div class="decision-desc" style="margin-top:4px; line-height:1.4;">
                         This score is calculated based on the information provided. A higher risk score indicates a higher probability of loan default.
                     </div>
                 </div>
-                <div style="border-left: 1px solid rgba(255,255,255,0.1); padding-left:16px; display:flex; flex-direction:column; gap:6px; min-width:240px;">
+                <div class="about-card-side">
                     <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#4ade80; font-weight:700;">🟢 0 - 33 Low Risk</span><span style="color:#8f8fa3;">Low default prob</span></div>
                     <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#fbbf24; font-weight:700;">🟡 34 - 66 Medium Risk</span><span style="color:#8f8fa3;">Moderate default prob</span></div>
                     <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#f87171; font-weight:700;">🔴 67 - 100 High Risk</span><span style="color:#8f8fa3;">High default prob</span></div>
