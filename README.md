@@ -196,6 +196,18 @@ The threshold was intentionally lowered from **0.50 to 0.45** to improve the det
 
 ---
 
+# 🎯 Design Philosophy
+
+This Credit Risk Scoring System is intentionally designed to **prioritize the detection of high-risk borrowers** rather than maximizing overall classification accuracy.
+
+In credit lending, approving a borrower who later defaults (False Negative) is generally far more costly than incorrectly flagging a creditworthy borrower for additional review (False Positive). Therefore, the model was optimized to achieve a **higher recall**, enabling it to identify a larger proportion of potentially risky applicants.
+
+To support this objective, the classification threshold was reduced from the default **0.50** to **0.45**, increasing the model's sensitivity to risky borrowers. While this results in a lower precision and overall accuracy, it aligns more closely with practical lending scenarios where minimizing missed defaults is often a higher priority than minimizing false alarms.
+
+This design choice reflects a business-oriented approach to credit risk assessment, balancing machine learning performance with the real-world cost of lending decisions.
+
+---
+
 # 🏗️ Deployment Architecture
 
 ```
