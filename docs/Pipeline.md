@@ -12,7 +12,7 @@
 
 <p align="center">
 
-An end-to-end Machine Learning project that predicts the probability of loan default using historical Lending Club loan data and provides an explainable lending recommendation through an interactive Streamlit application.
+An end-to-end Machine Learning project that predicts the probability of loan default using historical U.S. Lending Club loan dataset (2007–2015) and provides an explainable lending recommendation through an interactive Streamlit application.
 
 </p>
 
@@ -140,6 +140,8 @@ Rather than simply predicting whether a borrower is "good" or "bad", the system 
 
 The project combines **Machine Learning** with **real-world underwriting policies**, making the final decision more aligned with how lending institutions typically evaluate loan applications.
 
+> NOTE : This Credit Risk Scoring System is intentionally designed to prioritize the detection of high-risk borrowers rather     than maximizing overall classification accuracy.
+
 ---
 
 # ❓ Problem Statement
@@ -155,7 +157,7 @@ Poor lending decisions can lead to:
 
 Traditional manual assessment becomes difficult as the number of applications grows.
 
-This project aims to automate that process by using historical Lending Club loan data to estimate the applicant's default risk while still allowing predefined business policies to influence the final lending recommendation.
+This project aims to automate that process by using historical U.S. Lending Club loan dataset (2007–2015) to estimate the applicant's default risk while still allowing predefined business policies to influence the final lending recommendation.
 
 ---
 
@@ -267,6 +269,11 @@ More detailed information regarding individual columns, missing values, and feat
 credit-risk-scoring-system/
 │
 ├── app.py                        # Streamlit application
+├── requirements.txt
+├── README.md
+│
+├── docs/
+│   └── pipeline.md               # Complete project documentation
 │
 ├── models/
 │   ├── xgb_credit_risk_streamlit.pkl
@@ -282,9 +289,7 @@ credit-risk-scoring-system/
 │   ├── predictor.py
 │   ├── preprocessing.py
 │   └── risk_logic.py
-│
-├── requirements.txt
-└── README.md
+|
 ```
 
 ---
@@ -1273,52 +1278,6 @@ Several enhancements could further improve the project.
 - More recent lending datasets
 - Alternative credit indicators
 - Real-time financial information
-
----
-
-# 📸 Application Preview
-
-> *(Replace with screenshots after deployment.)*
-
-### Home Screen
-
-```
-docs/images/home.png
-```
-
-### Prediction Dashboard
-
-```
-docs/images/prediction.png
-```
-
----
-
-# ⚙ Installation
-
-Clone the repository.
-
-```bash
-git clone https://github.com/Bhumika2906/credit-risk-scoring-system.git
-```
-
-Move into the project directory.
-
-```bash
-cd credit-risk-scoring-system
-```
-
-Install dependencies.
-
-```bash
-pip install -r requirements.txt
-```
-
-Run the application.
-
-```bash
-streamlit run app.py
-```
 
 ---
 
