@@ -621,9 +621,9 @@ def employment_years(value):
 
 
 def factor_level(score):
-    if score >= 70:
+    if score >= 75:
         return "High Impact", "high"
-    if score >= 40:
+    if score >= 45:
         return "Medium Impact", "medium"
     return "Low Impact", "low"
 
@@ -771,9 +771,9 @@ Reason: {business_rule_reason}
                 "bgcolor": "rgba(0,0,0,0)",
                 "borderwidth": 0,
                 "steps": [
-                    {"range": [0, 34], "color": "#22c55e"},
-                    {"range": [34, 67], "color": "#f59e0b"},
-                    {"range": [67, 100], "color": "#ef4444"},
+                    {"range": [0, 45], "color": "#22c55e"},
+                    {"range": [45, 75], "color": "#f59e0b"},
+                    {"range": [75, 100], "color": "#ef4444"},
                 ],
                 "threshold": {
                     "line": {"color": "white", "width": 4},
@@ -815,9 +815,9 @@ Reason: {business_rule_reason}
                     </div>
                 </div>
                 <div class="about-card-side">
-                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#4ade80; font-weight:700;">🟢 0 - 33 Low Risk</span><span style="color:#8f8fa3;">Low default prob</span></div>
-                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#fbbf24; font-weight:700;">🟡 34 - 66 Medium Risk</span><span style="color:#8f8fa3;">Moderate default prob</span></div>
-                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#f87171; font-weight:700;">🔴 67 - 100 High Risk</span><span style="color:#8f8fa3;">High default prob</span></div>
+                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#4ade80; font-weight:700;">🟢 0 - 44 Low Risk</span><span style="color:#8f8fa3;">Low default prob</span></div>
+                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#fbbf24; font-weight:700;">🟡 45 - 69 Medium Risk</span><span style="color:#8f8fa3;">Moderate default prob</span></div>
+                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#f87171; font-weight:700;">🔴 75 - 100 High Risk</span><span style="color:#8f8fa3;">High default prob</span></div>
                 </div>
             </div>
         </div>

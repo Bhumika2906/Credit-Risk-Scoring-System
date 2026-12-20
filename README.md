@@ -180,6 +180,36 @@ The XGBoost model demonstrated the strongest overall predictive performance and 
 
 The threshold was intentionally lowered from **0.50 to 0.45** to improve the detection of risky borrowers, prioritizing higher recall—a common objective in credit risk applications where missing a potential defaulter is often more costly than incorrectly flagging a safe borrower.
 
+## Decision Bands
+
+| Model score | Decision |
+|-------------|----------|
+| < 0.45 | Approve |
+| 0.45 – 0.75 | Manual Review |
+| ≥ 0.75 | Reject |
+
+**Review threshold (0.45).** Lowering the threshold from 0.50 to 0.45 catches about
+10 more defaulters per 100 defaulters (recall 0.62 → 0.72) at the cost of more good
+applicants being flagged (precision 0.316 → 0.291). F1 is almost unchanged
+(0.419 → 0.415), so this trade favours detecting risky borrowers.
+
+**Reject cutoff (0.75).** Chosen from the precision / share-rejected table on the test set:
+
+| Cutoff | Precision | Share rejected |
+|--------|----------:|---------------:|
+| 0.70 | 0.448 | 9.3% |
+| 0.75 | 0.497 | 5.0% |
+| 0.80 | 0.549 | 2.1% |
+
+At 0.75, about half of auto-rejected applicants are actual defaulters, roughly 2.5×
+the base default rate (~20%). Lower cutoffs reject too many good borrowers, and higher
+ones reject too few applicants to matter.
+
+**Note.** Model scores are not calibrated probabilities because the model was trained
+with `scale_pos_weight`. They are used as risk scores, and the cutoffs above are
+score cutoffs, not default percentages. A large share of applicants (about 45%) fall into
+Manual Review, which reflects the model's moderate ranking power (ROC-AUC 0.697).
+
 ---
 
 # 🎯 Design Philosophy

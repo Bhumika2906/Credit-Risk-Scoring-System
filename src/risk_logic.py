@@ -1,3 +1,9 @@
+import joblib
+from pathlib import Path
+ 
+THRESHOLD = float(joblib.load(Path(__file__).resolve().parent.parent / "models" / "threshold.pkl"))
+REJECT_CUTOFF = 0.75
+ 
 def calculate_risk(probability,loan_amnt,
     annual_inc,
     dti_effective,
@@ -6,39 +12,37 @@ def calculate_risk(probability,loan_amnt,
     bankruptcy,
     inq_last_6mths, prediction=None):
     """convert model probab into site metrics"""
-
-    default_probability = round(float(probability) * 100, 2)
-
+ 
+    p = float(probability)
+    default_probability = round(p * 100, 2)
     risk_score = round(default_probability)
-
-    risk_score = round(default_probability) 
-
-    if risk_score < 34:
+ 
+    if p < THRESHOLD:
         risk_tier = "Low Risk"
-    elif risk_score < 67:
+    elif p < REJECT_CUTOFF:
         risk_tier = "Medium Risk"
     else:
         risk_tier = "High Risk"
-
-    if default_probability < 34:
+ 
+    if p < THRESHOLD:
         decision = "Approve"
         decision_desc = "This loan application meets credit criteria."
         recommended_rate = "8% - 12%"
         approved = True
-
+ 
     
-    elif default_probability < 67:
+    elif p < REJECT_CUTOFF:
         decision = "Manual Review"
         decision_desc = "Moderate default risk. Additional income and credit verification recommended."
         recommended_rate = "13% - 20%"
         approved = False
-
+ 
     else:
         decision = "Reject"
         decision_desc = "Very high predicted default risk. Loan application is not recommended."
         recommended_rate = "N/A"
         approved = False
-
+ 
 
     # =====================================
     # Business Rules
