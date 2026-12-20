@@ -816,7 +816,7 @@ Reason: {business_rule_reason}
                 </div>
                 <div class="about-card-side">
                     <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#4ade80; font-weight:700;">🟢 0 - 44 Low Risk</span><span style="color:#8f8fa3;">Low default prob</span></div>
-                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#fbbf24; font-weight:700;">🟡 45 - 69 Medium Risk</span><span style="color:#8f8fa3;">Moderate default prob</span></div>
+                    <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#fbbf24; font-weight:700;">🟡 45 - 74 Medium Risk</span><span style="color:#8f8fa3;">Moderate default prob</span></div>
                     <div style="display:flex; justify-content:space-between; font-size:11px;"><span style="color:#f87171; font-weight:700;">🔴 75 - 100 High Risk</span><span style="color:#8f8fa3;">High default prob</span></div>
                 </div>
             </div>
