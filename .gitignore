@@ -35,3 +35,10 @@ dist/
 
 # Logs
 *.log
+
+# MLflow tracking
+mlflow.db
+mlflow.db-shm
+mlflow.db-wal
+mlruns/
+mlartifacts/
