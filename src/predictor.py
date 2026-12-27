@@ -9,9 +9,11 @@ model = joblib.load(_MODELS_DIR / "xgb_credit_risk_streamlit.pkl")
 def predict(user_input_df):
 
     processed_df = preprocess_input(user_input_df)
-    prediction = model.predict(processed_df)[0]
-    probability = model.predict_proba(processed_df)[0][1]
+    probabilities = model.predict_proba(processed_df)[:,1]
 
-    return prediction , probability
+    if len(probabilities) == 1:
+        return float(probabilities[0])
+
+    return probabilities
 
 

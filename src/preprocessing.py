@@ -1,4 +1,5 @@
 import joblib
+import pandas as pd
 from pathlib import Path
 
 _MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
@@ -47,22 +48,17 @@ def encode_features(df):
         "Other" : "OTHER",
 
     }
-    home_columns = [
-    "home_ownership_MORTGAGE",
-    "home_ownership_OTHER",
-    "home_ownership_OWN",
-    "home_ownership_RENT"
-]
-    for col in home_columns:
-        df[col] = 0
+    df["home_ownership"] = df["home_ownership"].map(home_mapping)
 
-    selected_home = df.loc[0,"home_ownership"]
-    selected_home = home_mapping[selected_home]
-    column = f"home_ownership_{selected_home}"
+    home_encoded = pd.get_dummies(
+        df["home_ownership"],
+        prefix="home_ownership"
+    )
 
-    df[column] = 1
-
-    df.drop(columns=["home_ownership"] , inplace=True)
+    df = pd.concat(
+        [df.drop(columns=["home_ownership"]), home_encoded],
+        axis=1
+    )
 
     purpose_mapping = {
     "Credit Card": "credit_card",
@@ -80,34 +76,18 @@ def encode_features(df):
     "Wedding": "wedding"
     }
 
-    purpose_columns =[
-       "purpose_credit_card",
-        "purpose_debt_consolidation",
-        "purpose_educational",
-        "purpose_home_improvement",
-        "purpose_house",
-        "purpose_major_purchase",
-        "purpose_medical",
-        "purpose_moving",
-        "purpose_other",
-        "purpose_renewable_energy",
-        "purpose_small_business",
-        "purpose_vacation",
-        "purpose_wedding"
-    ]       
-
-    for col in purpose_columns:
-        df[col] = 0
-
-    selected_purpose = df.loc[0,"purpose"]
-    selected_purpose = purpose_mapping[selected_purpose]
-
-    column= f"purpose_{selected_purpose}"
-
-    df[column] = 1
-
-    df.drop(columns=["purpose"], inplace=True)
-
+    df["purpose"] = df["purpose"].map(purpose_mapping)
+    
+    purpose_encoded = pd.get_dummies(
+        df["purpose"],
+        prefix="purpose"
+    )
+        
+    df = pd.concat(
+        [df.drop(columns=["purpose"]), purpose_encoded],
+        axis=1
+    )
+    
     return df         
 
 def preprocess_input(user_input):

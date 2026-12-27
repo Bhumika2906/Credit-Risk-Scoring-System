@@ -540,7 +540,7 @@ with left_col:
             }
 
             input_df = pd.DataFrame([user_input])
-            prediction, probability = predict(input_df)
+            probability = predict(input_df)
 
             st.session_state.risk_result = calculate_risk(
                 probability,
