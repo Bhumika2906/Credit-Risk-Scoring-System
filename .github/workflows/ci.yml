@@ -31,9 +31,6 @@ jobs: #defines task github need to execute
         run: |
           python -m pytest tests/ -v
 
-      - name: Test intentional CI failure
-        run: exit 1
-
       - name: Build Docker image
         run: |
           docker build -t credit-risk-api .
