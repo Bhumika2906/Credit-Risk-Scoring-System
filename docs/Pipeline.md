@@ -104,6 +104,53 @@ An end-to-end Machine Learning project that predicts the probability of loan def
     - [Final Model](#final-model)
     - [Performance](#performance-1)
 - [⚠ Limitations](#-limitations)
+- [🔧 MLOps Implementation](#-mlops-implementation)
+  - [Phase 1 — Reproducible Training Pipeline](#phase-1--reproducible-training-pipeline)
+    - [Objective](#objective)
+    - [Implementation](#implementation)
+    - [Why This Matters](#why-this-matters)
+    - [Main Artifacts](#main-artifacts)
+  - [Phase 2 — Experiment Tracking with MLflow](#phase-2--experiment-tracking-with-mlflow)
+    - [Objective](#objective-1)
+    - [Implementation](#implementation-1)
+    - [Why This Matters](#why-this-matters-1)
+    - [Main Technology](#main-technology)
+  - [Phase 3 — FastAPI and Batch Inference](#phase-3--fastapi-and-batch-inference)
+    - [Objective](#objective-2)
+    - [Implementation](#implementation-2)
+    - [API Endpoints](#api-endpoints)
+    - [Why This Matters](#why-this-matters-2)
+  - [Phase 4 — Automated Testing with pytest](#phase-4--automated-testing-with-pytest)
+    - [Objective](#objective-3)
+    - [Implementation](#implementation-3)
+    - [Test Execution](#test-execution)
+    - [Why This Matters](#why-this-matters-3)
+  - [Phase 5 — Docker Containerization](#phase-5--docker-containerization)
+    - [Objective](#objective-4)
+    - [Implementation](#implementation-4)
+    - [Docker Hub Image](#docker-hub-image)
+    - [Example Commands](#example-commands)
+    - [Why This Matters](#why-this-matters-4)
+  - [Phase 6 — CI/CD Automation with GitHub Actions](#phase-6--cicd-automation-with-github-actions)
+    - [Objective](#objective-5)
+    - [Technologies Used](#technologies-used)
+    - [Workflow Configuration](#workflow-configuration)
+    - [CI Pipeline Architecture](#ci-pipeline-architecture)
+    - [Implementation](#implementation-5)
+    - [Challenges and Solutions](#challenges-and-solutions)
+    - [CI Failure Validation](#ci-failure-validation)
+    - [Results](#results)
+    - [Current Scope and Future Improvements](#current-scope-and-future-improvements)
+  - [Phase 7 — Cloud Deployment with Render](#phase-7--cloud-deployment-with-render)
+    - [Objective](#objective-6)
+    - [Platform and Deployment Source](#platform-and-deployment-source)
+    - [Implementation](#implementation-6)
+    - [Live Deployments](#live-deployments)
+    - [Deployment Verification](#deployment-verification)
+    - [Why This Matters](#why-this-matters-5)
+    - [Deployment Considerations](#deployment-considerations)
+  - [MLOps Architecture](#mlops-architecture)
+    - [Current MLOps Scope](#current-mlops-scope)
 - [🚀 Future Improvements](#-future-improvements)
     - [Explainable AI](#explainable-ai)
     - [Machine Learning](#machine-learning-2)
@@ -115,7 +162,6 @@ An end-to-end Machine Learning project that predicts the probability of loan def
     - [Libraries](#libraries)
 - [🙋 Author](#-author)
 - [⭐ Acknowledgements](#-acknowledgements)
-  - [If you found this project helpful, consider giving it a ⭐ on GitHub!](#if-you-found-this-project-helpful-consider-giving-it-a--on-github)
 
 ---
 
@@ -264,16 +310,24 @@ More detailed information regarding individual columns, missing values, and feat
 ```text
 credit-risk-scoring-system/
 │
-├── app.py                        # Streamlit application
+├── app.py                         # Streamlit application
+├── api.py                         # FastAPI application
 ├── requirements.txt
+├── Dockerfile
+├── .dockerignore
 ├── README.md
 │
+├── .github/
+│   └── workflows/
+│       └── ci.yml                 # GitHub Actions CI workflow
+│
 ├── docs/
-│   └── pipeline.md               # Complete project documentation
+│   └── pipeline.md                # Complete project documentation
 │
 ├── models/
 │   ├── xgb_credit_risk_streamlit.pkl
-│   └── selected_features.pkl
+│   ├── selected_features.pkl
+│   └── threshold.pkl
 │
 ├── notebooks/
 │   ├── Data_Cleaning.ipynb
@@ -282,10 +336,13 @@ credit-risk-scoring-system/
 │   └── Feature_Selection.ipynb
 │
 ├── src/
-│   ├── predictor.py
-│   ├── preprocessing.py
-│   └── risk_logic.py
-|
+│   ├── train.py                   # Reproducible model training
+│   ├── predictor.py               # Model inference
+│   ├── preprocessing.py           # Input preprocessing
+│   ├── risk_logic.py              # Risk score and decision rules
+│   └── batch_score.py             # CSV batch inference
+│
+└── tests/                         # Automated pytest tests
 ```
 
 ---
@@ -1244,6 +1301,385 @@ Although the project demonstrates a complete end-to-end machine learning pipelin
 
 ---
 
+
+---
+
+# 🔧 MLOps Implementation
+
+The initial machine learning workflow was extended into an operational MLOps pipeline. The following phases move the project beyond notebook-based experimentation by making model training reproducible, tracking experiments, exposing predictions through an API, testing the application, packaging it with Docker, validating changes automatically, and deploying the API to the cloud.
+
+The phases below describe the implementation completed in this repository. They are an implementation roadmap for this project, rather than a prescribed industry standard.
+
+## Phase 1 — Reproducible Training Pipeline
+
+### Objective
+
+Move model training out of the notebook-only workflow and into a reusable Python training script. This makes it possible to reproduce the training process and regenerate the model artifacts through a defined command.
+
+### Implementation
+
+- Created `src/train.py` to run the training workflow using the selected project features.
+- Kept the training feature set aligned with the 16 borrower inputs used by the application and their encoded model features.
+- Applied the same effective DTI handling and feature transformations to the training and test data.
+- Performed the train-test split before fitting preprocessing steps, and fitted transformations using training data only.
+- Saved the trained model and supporting artifacts, including the selected feature order and classification threshold.
+- Added reproducibility controls such as fixed random seeds where applicable.
+- Updated the inference path to load the saved threshold and use it consistently when converting predicted probabilities into class decisions.
+- Loaded the model once for serving rather than reloading it for every prediction.
+
+### Why This Matters
+
+A reproducible training script reduces dependence on manually executing notebook cells. Keeping the preprocessing and threshold logic consistent between training and inference helps prevent training-serving skew.
+
+### Main Artifacts
+
+- `src/train.py`
+- `models/xgb_credit_risk_streamlit.pkl`
+- `models/selected_features.pkl`
+- `models/threshold.pkl`
+
+## Phase 2 — Experiment Tracking with MLflow
+
+### Objective
+
+Record model experiments so that training configurations and evaluation results can be compared rather than relying only on notebook output.
+
+### Implementation
+
+- Integrated MLflow into the training workflow.
+- Logged experiment parameters and evaluation metrics for model runs.
+- Compared a Logistic Regression baseline with multiple XGBoost experiments.
+- Recorded relevant classification metrics, including ROC-AUC, recall, precision, and F1 score.
+- Used the experiment results to support the selection of the final XGBoost model.
+- Used the MLflow tracking interface to inspect and compare recorded runs.
+
+### Why This Matters
+
+Experiment tracking provides a record of how a model was trained and how it performed. It makes model selection more transparent and helps reproduce or investigate previous runs.
+
+### Main Technology
+
+- MLflow for experiment tracking and run comparison.
+
+> MLflow tracking records the experiments performed; it does not by itself mean that a production model is automatically retrained or promoted.
+
+## Phase 3 — FastAPI and Batch Inference
+
+### Objective
+
+Expose the existing credit risk prediction pipeline through a REST API while retaining the Streamlit application as the interactive user interface.
+
+### Implementation
+
+- Created `api.py` using FastAPI.
+- Added a health endpoint to check whether the API service is running.
+- Added the risk prediction endpoint `POST /predict/risk`.
+- Used request validation to check borrower input fields before inference.
+- Reused the project's preprocessing, prediction, and risk-logic modules instead of duplicating model logic inside the API.
+- Returned structured prediction information, including the risk assessment and lending recommendation.
+- Added batch inference through `src/batch_score.py` to score borrower records supplied in a CSV file and save the resulting output in the project's output directory.
+- Used FastAPI's automatically generated Swagger UI to inspect and test API endpoints.
+
+### API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Check API health |
+| POST | `/predict/risk` | Generate a risk assessment for a borrower |
+| GET | `/docs` | Interactive Swagger documentation |
+
+### Why This Matters
+
+The Streamlit application is designed for direct human interaction. The REST API makes the prediction service accessible to other applications, such as a loan origination system, without requiring those applications to use the Streamlit interface.
+
+Batch inference supports scoring multiple borrower records in one run rather than sending individual requests manually.
+
+## Phase 4 — Automated Testing with pytest
+
+### Objective
+
+Verify that the project's preprocessing, prediction, API behavior, and business logic work as expected and continue to work after code changes.
+
+### Implementation
+
+- Created a `tests/` directory for automated tests.
+- Added tests for important preprocessing and feature-alignment behavior.
+- Tested prediction output validity, including probability range checks.
+- Tested API endpoint behavior, including successful health responses and invalid request handling.
+- Tested business-rule behavior.
+- Used pytest to execute the test suite and reviewed failures before proceeding.
+
+### Test Execution
+
+Run the tests from the project root:
+
+```bash
+python -m pytest tests/ -v
+```
+
+The test suite completed successfully in the development environment.
+
+### Why This Matters
+
+Automated tests catch regressions in code that may otherwise produce incorrect predictions or API responses. In an ML application, tests should cover not only ordinary software behavior but also input transformation and prediction-related assumptions.
+
+## Phase 5 — Docker Containerization
+
+### Objective
+
+Package the FastAPI application and its runtime dependencies into a Docker image so that the service can run consistently across different environments.
+
+### Implementation
+
+- Created a `Dockerfile` using a Python base image.
+- Installed the project dependencies inside the image.
+- Copied the API source code, required `src/` modules, and model artifacts into the container.
+- Configured the container to start the FastAPI application using Uvicorn.
+- Exposed the application port `8000` inside the container.
+- Added `.dockerignore` to keep unnecessary files, such as notebooks and local development data, out of the Docker build context.
+- Built and tested the image locally.
+- Published the image to Docker Hub.
+
+### Docker Hub Image
+
+```text
+bhumika2906/risk-scoring:latest
+```
+
+Repository: https://hub.docker.com/r/bhumika2906/risk-scoring
+
+### Example Commands
+
+Build the image:
+
+```bash
+docker build -t bhumika2906/risk-scoring .
+```
+
+Run the container with host port `8888` mapped to container port `8000`:
+
+```bash
+docker run -p 8888:8000 bhumika2906/risk-scoring
+```
+
+The API can then be accessed locally through `http://localhost:8888`.
+
+### Why This Matters
+
+Docker packages the application environment and its dependencies, reducing differences between local development and deployment environments. Publishing the image to Docker Hub makes it available to cloud platforms that can run container images.
+
+---
+
+## Phase 6 — CI/CD Automation with GitHub Actions
+
+### Objective
+
+Implement an automated Continuous Integration (CI) pipeline to validate code changes, execute tests, and verify Docker image builds without requiring manual intervention.
+
+### Technologies Used
+
+- GitHub Actions
+- YAML
+- pytest
+- Docker
+- Python 3.13
+- Ubuntu Runner
+
+### Workflow Configuration
+
+The CI workflow is defined in `.github/workflows/ci.yml` and is automatically triggered whenever:
+
+- Code is pushed to the `main` branch.
+- A pull request targets the `main` branch.
+
+### CI Pipeline Architecture
+
+```text
+Developer Push / Pull Request
+              ↓
+      GitHub Actions
+              ↓
+    Checkout Repository
+              ↓
+       Set Up Python
+              ↓
+    Install Dependencies
+              ↓
+     Execute pytest Tests
+              ↓
+      Build Docker Image
+              ↓
+    Workflow Status (Pass/Fail)
+```
+
+### Implementation
+
+The automated workflow performs the following operations:
+
+| Stage | Description |
+|---|---|
+| Repository Checkout | Retrieves the project source code from GitHub. |
+| Python Setup | Configures the Python 3.13 environment on an Ubuntu runner. |
+| Dependency Installation | Installs project dependencies from `requirements.txt`. |
+| Automated Testing | Executes the test suite using pytest to validate preprocessing, predictions, business rules, and API functionality. |
+| Docker Build | Builds the Docker image to verify successful containerization. |
+| Status Reporting | Reports workflow success or failure through GitHub Actions. |
+
+### Challenges and Solutions
+
+The workflow was configured to use Python `3.13.7` on an Ubuntu runner. Dependency installation and test execution were checked in the hosted runner environment, and the workflow was adjusted until the complete test-and-build job passed.
+
+### CI Failure Validation
+
+An intentional failure was introduced into the workflow to verify that GitHub Actions correctly detects unsuccessful executions.
+
+The temporary failure was subsequently removed, and the workflow was restored to a successful state.
+
+### Results
+
+- Successfully implemented an automated CI pipeline.
+- All automated tests passed.
+- Docker image built successfully within GitHub Actions.
+- Workflow failure detection was validated.
+- Reduced manual testing and build verification efforts.
+- Improved code reliability and deployment readiness.
+
+### Current Scope and Future Improvements
+
+The implemented workflow provides Continuous Integration: it checks out the repository, installs dependencies, runs the pytest suite, and builds the Docker image. The workflow does not currently publish a new image to Docker Hub or automatically deploy it to Render; the Docker Hub image and Render deployment were completed as separate deployment steps.
+
+
+
+---
+
+## Phase 7 — Cloud Deployment with Render
+
+### Objective
+
+Deploy the Dockerized FastAPI backend to a cloud hosting platform so that the prediction service can be accessed through a public URL.
+
+The Streamlit application was already deployed separately on Streamlit Community Cloud. This phase deploys the FastAPI backend; it does not replace or redeploy the Streamlit interface.
+
+### Platform and Deployment Source
+
+- Cloud platform: Render
+- Deployment type: Docker image
+- Container image: `docker.io/bhumika2906/risk-scoring:latest`
+- Image registry: Docker Hub
+
+### Implementation
+
+- Created a Web Service in Render.
+- Selected the existing Docker image from Docker Hub rather than connecting a source-code repository for a Render build.
+- Configured the service to run the published credit risk API image.
+- Deployed the service and obtained a public URL.
+- Opened the automatically generated Swagger documentation.
+- Tested the health endpoint.
+- Executed a borrower risk prediction through Swagger UI and received a successful HTTP `200` response with an `Approve` decision for the test input.
+
+### Live Deployments
+
+| Component | Platform | URL |
+|---|---|---|
+| Streamlit application | Streamlit Community Cloud | https://credit-risk-scoring-system1.streamlit.app/ |
+| FastAPI backend | Render | https://credit-risk-api-4dcp.onrender.com |
+| API documentation | Render / Swagger UI | https://credit-risk-api-4dcp.onrender.com/docs |
+| API health check | Render | https://credit-risk-api-4dcp.onrender.com/health |
+| Docker image | Docker Hub | https://hub.docker.com/r/bhumika2906/risk-scoring |
+
+### Deployment Verification
+
+| Check | Result |
+|---|---|
+| Render service deployment | Successful |
+| Swagger documentation accessible | Successful |
+| `GET /health` | Successful |
+| `POST /predict/risk` | HTTP `200 OK` |
+| Sample borrower prediction | Returned `Approve` |
+
+### Why This Matters
+
+Cloud deployment makes the prediction API accessible outside the local development environment. Other applications can send borrower data to the API and receive a structured risk assessment through an HTTP request.
+
+The project now has two separately deployed interfaces:
+
+- Streamlit provides a user-facing dashboard.
+- FastAPI provides a REST API for programmatic access.
+
+### Deployment Considerations
+
+The Render service may spin down after a period of inactivity depending on the hosting plan. Consequently, the first request after inactivity may take longer while the service starts. The service should be checked periodically for availability, and hosting-plan limits should be considered when evaluating production use.
+
+---
+
+## MLOps Architecture
+
+The completed implementation through Phase 7 follows this workflow:
+
+```text
+        Raw Lending Club Dataset
+                   |
+                   v
+       Data Cleaning and Feature Engineering
+                   |
+                   v
+         Reproducible Training Script
+                   |
+                   v
+          MLflow Experiment Tracking
+                   |
+                   v
+       Saved Model and Model Artifacts
+                   |
+          +--------+---------+
+          |                  |
+          v                  v
+    Streamlit App        FastAPI API
+          |                  |
+          +--------+---------+
+                   |
+                   v
+        Shared Preprocessing and
+          Prediction Components
+                   |
+                   v
+        Probability and Risk Logic
+                   |
+                   v
+       Risk Score and Lending Decision
+
+     Software Delivery and Deployment
+                   |
+                   v
+             Docker Image
+                   |
+                   v
+          Docker Hub Registry
+                   |
+                   v
+        Render Cloud Deployment
+
+     Automated Quality Validation
+                   |
+                   v
+          GitHub Actions CI
+       (pytest + Docker build)
+```
+
+### Current MLOps Scope
+
+| Phase | Implementation | Status |
+|---|---|---|
+| 1 | Reproducible training pipeline | Completed |
+| 2 | Experiment tracking with MLflow | Completed |
+| 3 | FastAPI and batch inference | Completed |
+| 4 | Automated testing with pytest | Completed |
+| 5 | Docker containerization | Completed |
+| 6 | GitHub Actions CI | Completed |
+| 7 | FastAPI cloud deployment on Render | Completed |
+
+The next planned stage is model monitoring, including input data drift analysis and monitoring of service behavior. Automated drift-triggered retraining and model promotion are not part of the completed implementation described above.
+
 # 🚀 Future Improvements
 
 Several enhancements could further improve the project.
@@ -1266,7 +1702,6 @@ Several enhancements could further improve the project.
 - Loan repayment simulator
 - PDF credit report generation
 - Applicant history management
-- REST API deployment
 - Authentication and user accounts
 
 ### Data
@@ -1283,10 +1718,15 @@ Main dependencies:
 
 - Python
 - Streamlit
+- FastAPI
+- Uvicorn
 - Pandas
 - NumPy
 - Scikit-Learn
 - XGBoost
+- MLflow
+- pytest
+- Docker (container runtime)
 - Plotly
 - Joblib
 - Matplotlib
@@ -1309,6 +1749,10 @@ https://www.kaggle.com/datasets/adarshsng/lending-club-loan-data-csv
 - Scikit-Learn Documentation
 - XGBoost Documentation
 - Streamlit Documentation
+- FastAPI Documentation
+- MLflow Documentation
+- Docker Documentation
+- Render Documentation
 - Plotly Documentation
 
 ---
@@ -1333,9 +1777,16 @@ This project was developed as an end-to-end machine learning project to gain pra
 - Model Evaluation
 - Threshold Optimization
 - Streamlit Application Development
+- Reproducible Model Training
+- Experiment Tracking with MLflow
+- REST API Development with FastAPI
+- Automated Testing with pytest
+- Docker Containerization
+- CI Automation with GitHub Actions
+- Cloud Deployment with Render
 
-The project demonstrates the complete workflow from raw financial data to an interactive deployment-ready credit risk prediction system.
+The project demonstrates the workflow from raw financial data and model development to experiment tracking, tested API serving, containerization, automated CI checks, and cloud deployment.
 
 ---
 
-## If you found this project helpful, consider giving it a ⭐ on GitHub!
+

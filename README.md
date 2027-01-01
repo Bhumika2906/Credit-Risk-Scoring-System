@@ -53,20 +53,17 @@ Unlike a simple classification project, this repository covers the complete mach
 
 # 🚀 Demo
 
-**Live Streamlit Demo**
+## Live Deployments
 
-```
-https://credit-risk-scoring-system1.streamlit.app
-```
+| Component | Platform | Link |
+|---|---|---|
+| Credit Risk Dashboard | Streamlit Cloud | https://credit-risk-scoring-system1.streamlit.app/ |
+| REST API | Render | https://credit-risk-api-4dcp.onrender.com |
+| API Documentation | Swagger UI | https://credit-risk-api-4dcp.onrender.com/docs |
 
-**Run the API with Docker**
-
-```bash
-docker run --rm -p 8888:8000 bhumika2906/risk-scoring
-```
-
-Swagger UI: http://localhost:8888/docs
-
+The FastAPI backend is containerized using Docker and deployed
+on Render. It provides real-time credit risk predictions through
+REST API endpoints.
 ---
 
 # 🎯 Key Features
@@ -491,6 +488,39 @@ docker build -t bhumika2906/risk-scoring .
 ```
 
 ---
+
+## 🔄 CI/CD Automation — GitHub Actions
+
+The project integrates an automated Continuous Integration (CI)
+pipeline using GitHub Actions to ensure code reliability,
+automated testing, and successful Docker builds.
+
+### Automated Workflow
+
+The workflow is triggered on every push to the `main` branch
+and every pull request targeting `main`.
+
+The pipeline automatically performs:
+
+- Repository checkout
+- Python 3.13 environment setup
+- Dependency installation
+- Automated testing using pytest
+- Docker image build validation
+- Workflow success/failure reporting
+
+### Workflow Validation
+
+- All automated tests passed successfully.
+- Docker image build completed successfully.
+- Intentional failure detection was tested and verified.
+- Cross-platform dependency compatibility was addressed.
+
+**Workflow Configuration:** `.github/workflows/ci.yml`
+
+This automation improves code reliability, reduces manual
+validation efforts, and prepares the project for future
+Continuous Deployment (CD).
 
 # ⚠️ Limitations
 
